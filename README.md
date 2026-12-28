@@ -2,7 +2,7 @@
 
 Game gerak 3D untuk anak usia 3–6 tahun. Anak bermain di depan kamera HP, lalu Gembul ikut bergerak.
 
-Satu sesi: tirukan hewan (berganti tiap hari), Dengar dan Lakukan, Lompat Angka, Jadi Patung, misi tanpa layar, lalu Gembul tidur. Ada juga mode Makan bareng Gembul tanpa kamera. Tingkat 3–4 dan 5–6 tahun dipilih di menu Orang tua.
+Satu sesi berisi lima misi yang berganti tiap hari: tirukan hewan, Dengar dan Lakukan atau Jadi Patung, Lompat Angka atau Pilih Kiri-Kanan, Tangkap Huruf, lalu misi tanpa layar. Ada juga Makan bareng dan Sikat gigi tanpa kamera. Usia, nama anak, dan suara diatur di menu Orang tua.
 
 ## Menjalankan
 Situs statis tanpa proses build. Kamera hanya jalan lewat `https` atau `localhost`.
@@ -11,7 +11,9 @@ Situs statis tanpa proses build. Kamera hanya jalan lewat `https` atau `localhos
 
 ## Isi
 - `index.html`: seluruh kode game
-- `suara/`: 4 pilihan suara pemandu. Potongan waktunya ada di `VOICE` dalam `index.html`, jadi keduanya harus diganti bersamaan.
+- `suara/`: 4 pilihan suara pemandu, dibagi per kelompok misi. Potongan waktunya ada di `VOICE` dalam `index.html`, jadi keduanya harus diganti bersamaan.
+- `suara/nama/`: rekaman panggilan nama dan `daftar.json`
+- `alat/`: `nama.txt` (daftar nama) dan `nama.py` (pembuat rekaman untuk nama baru)
 - `pose/`: pembaca gerak MediaPipe Pose (Apache 2.0)
 - `three/`: three.js 0.180.0 (MIT)
 
