@@ -1,6 +1,8 @@
 # Ayo Gerak! bersama Gembul
 
-Game gerak 3D untuk anak usia 3–6 tahun. Anak meniru burung, kelinci, dan gajah di depan kamera HP, lalu Gembul ikut bergerak.
+Game gerak 3D untuk anak usia 3–6 tahun. Anak bermain di depan kamera HP, lalu Gembul ikut bergerak.
+
+Satu sesi: tirukan hewan (berganti tiap hari), Dengar dan Lakukan, Lompat Angka, Jadi Patung, misi tanpa layar, lalu Gembul tidur. Ada juga mode Makan bareng Gembul tanpa kamera. Tingkat 3–4 dan 5–6 tahun dipilih di menu Orang tua.
 
 ## Menjalankan
 Situs statis tanpa proses build. Kamera hanya jalan lewat `https` atau `localhost`.
