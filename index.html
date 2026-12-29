@@ -45,7 +45,7 @@ h1{font-size:clamp(44px,min(13vh,15vw),92px);line-height:.95;font-weight:800;mar
 label.f{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 0;flex-wrap:wrap}
 select{background:#fff;border-radius:12px;padding:6px 12px;font-size:16px;max-width:100%}
 input[type=checkbox]{width:28px;height:28px;accent-color:var(--coral)}
-@media(orientation:portrait){#home{justify-content:flex-start;padding-top:36px}#home .acts{position:absolute;bottom:26px;left:24px;right:24px}}
+@media(orientation:portrait){#home{justify-content:flex-start;padding-top:max(72px,calc(env(safe-area-inset-top) + 58px))}#home .acts{position:absolute;bottom:26px;left:24px;right:24px}}
 .acts,#pPet{display:flex;flex-direction:column;gap:12px;align-items:flex-start}#pPet,#pKes{width:100%}
 @media(orientation:landscape){#home>.acts{width:min(100%,560px)}}
 #parent{position:absolute;top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));background:#fff6dfd9}
@@ -404,6 +404,8 @@ const today=()=>{const d=new Date;return d.getFullYear()+'-'+String(d.getMonth()
 function logPlay(done){if(S.mode==='tap'&&done!=='m'&&done!=='s')return;if(done===0&&S.hm&&S.hm===depan()){const h=hari();if(h.d!==today())store.set('hari',{n:Math.min(30,h.n+baru(h)),d:today()})}const l=store.get('log',[]);let r=l.find(x=>x.d===today());if(!r)l.push(r={d:today(),n:0,f:0});done==='m'?r.m=(r.m||0)+1:done==='s'?r.s=(r.s||0)+1:done?r.f++:r.n++;store.set('log',l.slice(-40))}
 function showLog(){const l=store.get('log',[]),b=$('log');b.textContent='';if(!l.length){const p=document.createElement('p');p.textContent='Belum ada. Setelah anak bermain, jumlah main per hari muncul di sini.';b.append(p)}
   for(const r of l.slice().reverse()){const p=document.createElement('p');p.textContent=new Date(r.d+'T12:00').toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long'})+': main '+r.n+' kali, selesai '+r.f+' kali'+(r.m?', makan bareng '+r.m+' kali':'')+(r.s?', sikat gigi '+r.s+' kali':'');b.append(p)}}
+
+sapa();/* peta tampil walau 3D belum siap */
 
 /* ---------- 3D ---------- */
 let W=innerWidth,H=innerHeight,D=1;
