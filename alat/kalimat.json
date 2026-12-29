@@ -207,7 +207,7 @@
 "r11": [3, "Tarik napas."],
 "r12": [3, "Hembuskan pelan-pelan."],
 "r13": [3, "Selamat tidur. Mimpi indah, ya!"],
-"gm0": [3, "Ayo, nyetir mobil! Miringkan badanmu ke kiri atau ke kanan, untuk ambil bintang!"],
+"gm0": [3, "Ayo, nyetir mobil! Julurkan dua tanganmu ke depan, seperti pegang setir! Putar ke kiri atau ke kanan, untuk ambil bintang!"],
 "gm1": [3, "Lampu merah! Jongkok dulu, mobilnya berhenti!"],
 "gm2": [3, "Lampu hijau! Ayo, jalan lagi!"],
 "gm3": [3, "Hore, kita sampai! Kamu sopir yang hebat!"],
@@ -217,5 +217,6 @@
 "lr3": [3, "Wah, larimu kencang sekali! Hebat!"],
 "lr4": [3, "Miringkan badanmu ke kiri atau ke kanan! Ambil bintangnya!"],
 "tk1": [3, "Asyik! Tumpi suka sekali! Terima kasih!"],
-"tk0": [3, "Ayo, kumpulkan bintang di petualangan, lalu tukar di sini!"]
+"tk0": [3, "Ayo, kumpulkan bintang dulu, lalu tukar di sini!"],
+"gm4": [3, "Tangannya ke depan lagi, ya! Pegang setirnya!"]
 }
