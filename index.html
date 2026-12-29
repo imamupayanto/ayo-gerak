@@ -62,9 +62,9 @@ input[type=checkbox]{width:28px;height:28px;accent-color:var(--coral)}
 @media(prefers-reduced-motion:reduce){#peta .gb,#peta .geleng{animation:none}}
 .mid{align-items:center}
 .kartu{display:flex;gap:14px;flex-wrap:wrap}
-.card{display:flex;flex-direction:column;align-items:center;gap:4px;background:var(--cream);border-radius:24px;padding:12px 18px 14px;width:150px;font-size:19px;font-weight:800;box-shadow:0 6px 0 #d9c9a0}
-.card:active{transform:translateY(4px);box-shadow:0 2px 0 #d9c9a0}.card svg{width:64px;height:64px}
-@media(max-height:420px){#home{gap:5px}.acts,#pPet{gap:7px}h1{font-size:46px}#peta svg{height:80px}.tabs button{padding:3px 14px;font-size:16px}.card{width:130px;padding:8px 12px}.card svg{width:46px;height:46px}#home{gap:7px}.acts{gap:9px}.big{font-size:21px;padding:8px 28px}#home p{font-size:16px}}
+.card{display:flex;flex-direction:column;align-items:center;gap:4px;background:var(--cream);border-radius:22px;padding:10px 6px 12px;width:calc((100% - 28px)/3);max-width:150px;font-size:16px;line-height:1.15;font-weight:800;box-shadow:0 6px 0 #d9c9a0}
+.card:active{transform:translateY(4px);box-shadow:0 2px 0 #d9c9a0}.card svg{width:52px;height:52px}
+@media(max-height:420px){#home{gap:5px}.acts,#pPet{gap:7px}h1{font-size:46px}#peta svg{height:80px}.tabs button{padding:3px 14px;font-size:16px}.card{padding:6px 4px 8px}.card svg{width:36px;height:36px}#home{gap:7px}.acts{gap:9px}.big{font-size:21px;padding:8px 28px}#home p{font-size:16px}}
 </style></head><body>
 <canvas id="c" aria-label="Gembul si anak gajah"></canvas><canvas id="h" aria-hidden="true"></canvas>
 
@@ -84,6 +84,9 @@ input[type=checkbox]{width:28px;height:28px;accent-color:var(--coral)}
     <div id="pKes" class="kartu" hidden>
       <button id="eat" class="card" disabled><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 30h48a24 22 0 0 1-48 0z" fill="#f0563f"/><path d="M8 30h48" stroke="#b73624" stroke-width="4" stroke-linecap="round"/><circle cx="24" cy="25" r="7" fill="#fff"/><circle cx="35" cy="23" r="8" fill="#fff"/><circle cx="45" cy="26" r="6" fill="#59c96b"/><path d="M50 8 38 22" stroke="#22304f" stroke-width="4" stroke-linecap="round"/></svg>Makan bareng</button>
       <button id="brush" class="card" disabled><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="36" width="44" height="10" rx="5" fill="#4aa3e8" transform="rotate(-20 28 41)"/><rect x="38" y="16" width="20" height="14" rx="4" fill="#fff" transform="rotate(-20 48 23)"/><circle cx="44" cy="12" r="4" fill="#fff"/><circle cx="54" cy="9" r="3" fill="#fff"/></svg>Sikat gigi</button>
+      <button id="beres" class="card" disabled><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="30" width="48" height="26" rx="5" fill="#ff9a1f"/><rect x="8" y="30" width="48" height="8" fill="#e07a10"/><circle cx="22" cy="22" r="9" fill="#f0563f"/><rect x="34" y="12" width="16" height="16" rx="3" fill="#4aa3e8" transform="rotate(12 42 20)"/></svg>Beres mainan</button>
+      <button id="baju" class="card" disabled><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M22 8l-14 8 6 12 6-3v31h24V25l6 3 6-12-14-8c-2 5-6 7-10 7s-8-2-10-7z" fill="#59c96b"/></svg>Pakai baju</button>
+      <button id="tidur" class="card" disabled><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M40 8a24 24 0 1 0 16 38A20 20 0 0 1 40 8z" fill="#ffc93c"/><circle cx="46" cy="18" r="3" fill="#fff"/><circle cx="54" cy="30" r="2" fill="#fff"/></svg>Siap tidur</button>
     </div>
   </div>
 </main>
@@ -141,7 +144,7 @@ const lvl=()=>S.frozen?0:S.dance?.3:opt.music?.1:0;
 let ac,master,musicG,bufs={},cur=null,talking=false;
 function audio(){if(!ac){ac=new(window.AudioContext||webkitAudioContext)();master=ac.createGain();master.connect(ac.destination);musicG=ac.createGain();musicG.gain.value=0;musicG.connect(master);setInterval(tick,120)}ac.resume()}
 async function loadVoice(v){if(bufs[v])return bufs[v];/* hemat memori: simpan suara inti dan satu kelompok misi saja */if(/^\d-[12]$/.test(v))for(const q in bufs)if(/^\d-[12]$/.test(q))delete bufs[q];const r=await fetch('suara/'+v+'.mp3?v=5');if(!r.ok)throw Error('suara');const a=await r.arrayBuffer();return bufs[v]=await new Promise((y,n)=>ac.decodeAudioData(a,y,n))}
-function hush(){try{cur?.stop()}catch{}cur=null;talking=false}
+function hush(){try{cur?.stop()}catch{}try{speechSynthesis.cancel()}catch{}cur=null;talking=false}
 /* panggilan nama: satu berkas per huruf awal, hanya yang dipakai yang diunduh */
 let NM=null;const namaKunci=x=>(x||'').toLowerCase().normalize('NFD').replace(/[^a-z]/g,'');
 async function daftarNama(){if(!NM){const q=await fetch('suara/nama/daftar.json?v=2');if(!q.ok)throw Error('nama');NM=await q.json()}return NM}
@@ -150,7 +153,10 @@ const bunyi=k=>k.replace(/ph/g,'f').replace(/kh/g,'h').replace(/dz/g,'z').replac
 const cocok=(d,x)=>{const k=namaKunci(x);if(!k)return'';if(d[k])return k;const b=bunyi(k);return Object.keys(d).find(q=>bunyi(q)===b)||''};
 async function sayNama(x=opt.nama){try{const d=(await daftarNama())[opt.voice],k=cocok(d,x)||'teman';const f='nama/'+opt.voice+'-'+k[0],b=await loadVoice(f);return emit(b,d[k])}catch{}}
 const panggil=async k=>{await Promise.race([sayNama(),(async()=>{while(k===run&&!skip)await frame()})()]);if(skip)hush();ok(k)};
-function say(id){return new Promise(async done=>{hush();const m=VOICE[opt.voice]?.[id];if(!m)return setTimeout(done,700);let b;try{b=await loadVoice(opt.voice+'-'+m[2])}catch{return setTimeout(done,1200)}
+/* pengganti sementara untuk kalimat yang belum direkam: suara bawaan HP berbahasa Indonesia (diproses di HP). Hapus TEKS-nya setelah rekaman dibuat. */
+const TEKS={"w1": "Hore! Hari ini hari wisuda! Kamu sudah bertualang tiga puluh hari bersama Gembul!", "w2": "Gembul bangga sekali sama kamu! Sekarang, kamu boleh main misi apa saja!", "r0": "Ayo, kita beres-beres mainan! Masukkan mainan ke kotaknya, ya!", "r1": "Masukkan satu lagi!", "r2": "Wah, rapi sekali! Terima kasih sudah membantu!", "r3": "Ayo, pakai baju sendiri! Ambil dulu bajumu!", "r4": "Masukkan kepalamu dulu!", "r5": "Sekarang, masukkan tangan kanan!", "r6": "Lalu, tangan kiri!", "r7": "Tarik bajunya ke bawah!", "r8": "Hore! Kamu pakai baju sendiri! Hebat!", "r9": "Pelan-pelan saja. Kalau susah, minta tolong ayah atau ibu, ya!", "r10": "Sudah waktunya siap tidur. Ayo, tarik napas pelan-pelan bareng Gembul!", "r11": "Tarik napas.", "r12": "Hembuskan pelan-pelan.", "r13": "Selamat tidur. Mimpi indah, ya!"};
+function sayTeks(t){return new Promise(done=>{const ss=window.speechSynthesis,v=ss?.getVoices().find(v=>/^id/i.test(v.lang));if(!v)return setTimeout(done,900);const u=new SpeechSynthesisUtterance(t);u.voice=v;u.lang=v.lang;u.rate=.95;u.pitch=1.25;talking=true;const end=()=>{talking=false;done()};u.onend=u.onerror=end;ss.speak(u);setTimeout(end,t.length*110+2500)})}
+function say(id){return new Promise(async done=>{hush();const m=VOICE[opt.voice]?.[id];if(!m)return TEKS[id]?sayTeks(TEKS[id]).then(done):setTimeout(done,700);let b;try{b=await loadVoice(opt.voice+'-'+m[2])}catch{return setTimeout(done,1200)}
   emit(b,m).then(done)})}
 function emit(b,m){return new Promise(done=>{
   hush();const s=cur=ac.createBufferSource(),an=ac.createAnalyser();an.fftSize=256;S.an=an;s.buffer=b;s.connect(an);an.connect(master);
@@ -411,7 +417,22 @@ async function makan(k){
       await wait(11+Math.random()*5,k);if(skip)break;if(now()-S.eatT>7)S.eatT=now();await wait(1.6,k);if(skip)break;const x=q.shift();if(x==='e1')S.eatT=now();await talk(x,k)}
   }finally{yes('');$('skip').textContent='Lewati'}
   skip=false;S.eatT=0;logPlay('m');S.wave=true;await talk('e10',k);S.wave=false}
-const RUN={lompat,dengar,patung,misi,makan,huruf,pilih,sikat},TANPA={makan,sikat};
+/* ---------- rutinitas keseharian baru (tanpa kamera, berhenti sendiri) ---------- */
+async function beres(k){open_('beres',5);$('skip').textContent='Selesai';let n=0,last=now();const t0=now();
+  yes('Masuk!',()=>{n++;S.n=n;last=now();sfx.pop(n);S.happy=now()+.6;burst(W/2,H*.4,10,CONF);if(n<5&&!talking)say(pick(['dok','dok2']))});
+  try{await panggil(k);await talk('r0',k);while(n<5&&!skip&&now()-t0<180){await frame();ok(k);if(now()-last>25&&!talking){last=now();say('r1')}}}finally{yes('')}
+  if(!skip){S.n=5;S.happy=now()+2;sfx.win();burst(W*.3,0,26);burst(W*.7,0,26);await talk('r2',k);await wait(1,k)}skip=false;S.stars++}
+async function baju(k){open_('baju',4);$('skip').textContent='Selesai';const L=['r4','r5','r6','r7'];let go=false;yes('Sudah!',()=>go=true);
+  try{await panggil(k);await talk('r3',k);await wait(4,k);
+    for(let i=0;i<L.length&&!skip;i++){go=false;await talk(L[i],k);const t0=now();let tip=false;
+      while(!go&&!skip&&now()-t0<40){await frame();ok(k);if(!tip&&now()-t0>20&&!talking){tip=true;say('r9')}}
+      if(skip)break;S.n=i+1;sfx.pop(i);S.happy=now()+.6;burst(W/2,H*.4,10,CONF)}}finally{yes('')}
+  if(!skip){S.happy=now()+2;sfx.win();burst(W*.3,0,26);burst(W*.7,0,26);await talk('r8',k);await wait(1,k)}skip=false;S.stars++}
+async function tidur(k){open_('night',5);$('skip').textContent='Selesai';musicG.gain.setTargetAtTime(0,ac.currentTime,.5);S.awake=true;
+  try{await talk('r10',k);for(let i=0;i<5&&!skip;i++){S.word='Tarik';S.wordT=now();S.wordC='#7bc96f';await talk('r11',k);await wait(3,k);if(skip)break;S.word='Hembus';S.wordT=now();S.wordC='#59c3d6';await talk('r12',k);await wait(3.5,k);S.n=i+1}
+    S.word='';if(!skip){await talk('r13',k);await wait(1,k)}}finally{S.word='';S.wordC=''}
+  skip=false;S.stars++}
+const RUN={lompat,dengar,patung,misi,makan,huruf,pilih,sikat,beres,baju,tidur},TANPA={makan,sikat,beres,baju,tidur};
 /* hari petualangan: bertambah satu tiap tanggal baru anak bermain */
 const hari=()=>store.get('hari',null)||{n:store.get('log',[]).filter(x=>x.n).length,d:''};
 /* titik hari ini: satu titik baru terbuka tiap tanggal baru; bolos tidak mengurangi apa pun */
@@ -436,7 +457,7 @@ TABS.forEach(([t],i)=>$(t).onclick=()=>tab(i));
 
 async function play(mode,only){
   const k=++run;S.mode=mode;skip=false;S.dance=S.frozen=false;S.num=0;yes('');$('skip').textContent='Lewati';$('msg').hidden=true;audio();
-  $('play').disabled=$('eat').disabled=$('brush').disabled=$('tapplay').disabled=true;
+  $('play').disabled=$('eat').disabled=$('brush').disabled=$('beres').disabled=$('baju').disabled=$('tidur').disabled=$('tapplay').disabled=true;
   try{
     if(mode==='cam'){info('Menyiapkan kamera. Pertama kali bisa agak lama.');await startCam();ok(k)}
     loadVoice(opt.voice+'-0').catch(()=>{});for(const q of[1,2])fetch('suara/'+opt.voice+'-'+q+'.mp3?v=5').catch(()=>{});
@@ -459,7 +480,7 @@ async function play(mode,only){
     if(e instanceof Stop)return;
     home();console.warn(e);
     info(e.name==='NotAllowedError'?'Kamera belum diizinkan. Kalau baru saja mengizinkan, tekan Main sekali lagi. Kalau tetap gagal, buka lewat Chrome, bukan dari dalam aplikasi lain.':e.name==='NotFoundError'||e.name==='NoCam'?'Kamera tidak ditemukan di sini. Buka lewat Chrome di alamat https, atau coba tanpa kamera.':e.name==='NotReadableError'?'Kamera sedang dipakai aplikasi lain. Tutup aplikasi itu, lalu tekan Main lagi.':'Pembaca gerak gagal dimuat. Periksa internet, lalu tekan Main lagi.');
-  }finally{$('play').disabled=$('eat').disabled=$('brush').disabled=$('tapplay').disabled=false}
+  }finally{$('play').disabled=$('eat').disabled=$('brush').disabled=$('beres').disabled=$('baju').disabled=$('tidur').disabled=$('tapplay').disabled=false}
 }
 function info(t){$('msg').textContent=t;$('msg').hidden=false}
 function home(){run++;S.hm=0;S.cfg=null;$('kartu').hidden=true;hariPilih=0;S.opsi=null;S.gosok=S.busa=0;sapa();S.dance=S.frozen=false;S.num=S.ear=S.eatT=0;S.wordC='';yes('');hush();stopCam();S.scene='home';S.fade=1;S.word='';S.card='';S.guide=false;S.wave=false;S.tL=S.tR=-.8;S.tx=0;S.stars=0;S.bits=[];$('hud').hidden=$('sleep').hidden=true;$('home').hidden=false;if(ac)musicG.gain.setTargetAtTime(lvl(),ac.currentTime,.4);S.lock?.release?.().catch(()=>{})}
@@ -767,7 +788,7 @@ function draw(){
 }
 
 /* ---------- controls ---------- */
-$('play').onclick=()=>play('cam');$('tapplay').onclick=()=>play('tap');$('eat').onclick=()=>play('tap','makan');$('brush').onclick=()=>play('tap','sikat');
+$('play').onclick=()=>play('cam');$('tapplay').onclick=()=>play('tap');$('eat').onclick=()=>play('tap','makan');$('brush').onclick=()=>play('tap','sikat');$('beres').onclick=()=>play('tap','beres');$('baju').onclick=()=>play('tap','baju');$('tidur').onclick=()=>play('tap','tidur');
 for(const[id,n]of[['dengar','Dengar dan Lakukan'],['lompat','Lompat Angka'],['patung','Jadi Patung'],['huruf','Tangkap Huruf'],['pilih','Pilih Kiri-Kanan'],['misi','Misi tanpa layar'],['burung','Burung'],['kelinci','Kelinci'],['gajah','Gajah']]){const b=document.createElement('button');b.className='soft';b.textContent=n;b.onclick=()=>{hush();$('panel').hidden=true;play('cam',id)};$('picks').append(b);const f=b.cloneNode(true);f.onclick=()=>play('cam',id);$('pBeb').append(f)}
 $('ulangB').onclick=()=>{opt.level='b';store.set('opt2',opt);$('level').value='b';store.set('hari',{n:0,d:'ulang',w:1});sapa();$('ulangInfo').textContent='Siap. Petualangan mulai lagi dari hari 1, tingkat 5–6 tahun.'};
 const ada=async()=>{const k=namaKunci(opt.nama),i=$('namainfo');if(!k){i.textContent='Kalau kosong, Gembul memanggil "Teman".';return}try{const d=(await daftarNama())[opt.voice];const c=cocok(d,k);if(c){i.textContent=c===k?'Ada di daftar. Gembul akan memanggil '+opt.nama.trim()+'.':'Gembul akan memanggil dengan bunyi "'+c[0].toUpperCase()+c.slice(1)+'". Coba dengarkan dulu.';return}
@@ -785,5 +806,5 @@ $('music').onchange=e=>{opt.music=e.target.checked;store.set('opt2',opt);if(ac)m
 let ht;const ag=$('again'),off=()=>{clearTimeout(ht);ag.classList.remove('on')};ag.onpointerdown=()=>{ag.classList.add('on');ht=setTimeout(()=>{off();home()},2000)};ag.onpointerup=ag.onpointerleave=ag.onpointercancel=off;ag.oncontextmenu=e=>e.preventDefault();
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&!$('hud').hidden)home()});
 window.AG={play,info:()=>R.info.render,S,onPose,opt,get pose(){return pose}};
-draw();$('play').disabled=$('eat').disabled=$('brush').disabled=$('tapplay').disabled=false;$('load').remove();
+draw();$('play').disabled=$('eat').disabled=$('brush').disabled=$('beres').disabled=$('baju').disabled=$('tidur').disabled=$('tapplay').disabled=false;$('load').remove();
 </script></body></html>
