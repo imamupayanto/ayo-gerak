@@ -4,6 +4,8 @@ Game gerak 3D untuk anak usia 3–6 tahun. Anak bermain di depan kamera HP, lalu
 
 Satu sesi berisi lima misi yang berganti tiap hari: tirukan hewan, Dengar dan Lakukan atau Jadi Patung, Lompat Angka atau Pilih Kiri-Kanan, Tangkap Huruf, lalu misi tanpa layar. Ada juga Makan bareng dan Sikat gigi tanpa kamera. Usia, nama anak, dan suara diatur di menu Orang tua.
 
+Bintang dari Petualangan yang dimainkan dengan kamera disimpan di HP (kunci `ag-toko`) dan bisa ditukar aksesoris Tumpi di Toko Tumpi, dengan harga tetap. Di Mode bebas, Nyetir mobil dan Lari Tumpi tampil 3D dengan kamera di belakang Tumpi.
+
 ## Menjalankan
 Situs statis tanpa proses build. Kamera hanya jalan lewat `https` atau `localhost`.
 
