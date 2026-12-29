@@ -245,6 +245,47 @@ async function mission(id,k){
   sfx.star();S.stars++;burst(W/2,H*.4,20,CONF);await talk(m.p+'5',k);await wait(.6,k);S.word='';skip=false;
 }
 
+
+/* ---------- isi 30 hari (brief nomor 2) ----------
+   [tiga misi, misi tanpa layar (indeks HUNT, -1 = belum ada rekaman), setelan 3-4 tahun, setelan 5-6 tahun]
+   dengar: jumlah perintah sekaligus, atau [jumlah,'t'] = perintah tangan saja; patung: detik diam;
+   pilih: daftar soal (w = warna 0 merah 1 biru 2 kuning 3 hijau, b = bentuk 0 lingkaran 1 kotak 2 segitiga 3 bintang,
+   nA-B = jumlah benda, u = besar/kecil, g = lebih banyak); lompat: [paling sedikit, paling banyak];
+   huruf: huruf yang dipakai, * = huruf pertama nama, *2/*4 = dua/empat huruf pertama nama.
+   Angka yang belum ada rekamannya (pilih di atas 6, lompat di atas 8) dibatasi ke angka terbesar yang ada. */
+const W4='w0123',B4='b0123',HARI=[
+ [['dengar','patung','pilih'],0,{pilih:['w01']},{pilih:[W4]}],
+ [['dengar','pilih','patung'],1,{dengar:[1,'t'],pilih:['w23']},{dengar:[2,'t'],pilih:[W4]}],
+ [['patung','dengar','pilih'],4,{patung:2,pilih:['u']},{patung:4,pilih:['u']}],
+ [['pilih','dengar','patung'],2,{pilih:['b01']},{pilih:[B4]}],
+ [['dengar','lompat','pilih'],-1,{lompat:[1,2],pilih:['w01','w23','b01']},{lompat:[3,5],pilih:[W4,B4]}],
+ [['pilih','patung','dengar'],3,{pilih:['b23']},{pilih:[B4]}],
+ [['dengar','pilih','patung'],-1,{pilih:['w01','w23','b01','b23','u']},{dengar:3,pilih:[W4,B4,'u']}],
+ [['lompat','pilih','dengar'],-1,{lompat:[1,2],pilih:['n1-2']},{lompat:[1,5],pilih:['n1-5']}],
+ [['lompat','pilih','patung'],-1,{lompat:[1,3],pilih:['n1-3']},{lompat:[4,6],pilih:['n4-6']}],
+ [['lompat','dengar','pilih'],-1,{lompat:[2,4],pilih:['n2-4']},{lompat:[5,7],pilih:['n5-7']}],
+ [['lompat','pilih','patung'],-1,{lompat:[3,5],pilih:['n3-5']},{lompat:[6,8],pilih:['n6-8']}],
+ [['pilih','lompat','dengar'],-1,{pilih:['g'],lompat:[1,5]},{pilih:['g','n1-6'],lompat:[1,6]}],
+ [['lompat','pilih','patung'],-1,{lompat:[1,5],pilih:['n1-5']},{lompat:[7,10],pilih:['n7-10']}],
+ [['lompat','pilih','dengar'],-1,{lompat:[1,5],pilih:['n1-5']},{lompat:[1,10],pilih:['n1-10']}],
+ [['huruf','dengar','pilih'],-1,{huruf:'*'},{huruf:'*'}],
+ [['huruf','lompat','patung'],-1,{huruf:'ai'},{huruf:'aiu'}],
+ [['huruf','pilih','dengar'],-1,{huruf:'uo'},{huruf:'eou'}],
+ [['huruf','patung','lompat'],-1,{huruf:'bm'},{huruf:'bmp'}],
+ [['huruf','dengar','pilih'],-1,{huruf:'sk'},{huruf:'skt'}],
+ [['huruf','lompat','patung'],-1,{huruf:'tn'},{huruf:'nld'}],
+ [['huruf','huruf','pilih'],-1,{huruf:'aiuob'},{huruf:'aiuobmst'}],
+ [['huruf','lompat','dengar'],0,{huruf:'b',lompat:[1,3]},{huruf:'gr',lompat:[8,8]}],
+ [['dengar','huruf','patung'],-1,{dengar:2,huruf:'aiuobmsktn'},{dengar:3,huruf:'aiuobmsktnld'}],
+ [['pilih','huruf','lompat'],-1,{pilih:[W4,B4],huruf:'aiuobm'},{pilih:['n1-6','u','g'],huruf:'aiuobmskt'}],
+ [['lompat','pilih','huruf'],-1,{lompat:[1,5],pilih:['n1-5'],huruf:'aiuobm'},{lompat:[10,12],pilih:['n1-6'],huruf:'aiuobmskt'}],
+ [['huruf','dengar','pilih'],-1,{huruf:'*2'},{huruf:'*4'}],
+ [['patung','dengar','huruf'],-1,{patung:3,huruf:'aiuobm'},{patung:6,huruf:'aiuobmsktnld'}],
+ [['pilih','lompat','huruf'],-1,{pilih:['g','n1-5'],lompat:[1,5],huruf:'aiuobm'},{pilih:['g','n1-15'],lompat:[1,15],huruf:'aiuobmskt'}],
+ [['dengar','lompat','huruf'],3,{lompat:[1,5],huruf:'aiuobm'},{dengar:3,lompat:[1,20],huruf:'aiuobmsktnldgr'}],
+ [['dengar','lompat','huruf'],-1,{dengar:1,lompat:[1,3],huruf:'ai'},{lompat:[1,8],huruf:'aiuobmsktnldgr'}]];
+const cfg=id=>S.cfg?.[id],rentang=(a,b,lo,hi)=>{const r=[];for(let i=Math.max(lo,Math.min(a,hi));i<=Math.min(hi,Math.max(b,lo));i++)r.push(i);return r.length?r:[hi]};
+
 /* ---------- misi baru ---------- */
 const pick=a=>a[Math.floor(Math.random()*a.length)],shuffle=a=>a.map(x=>[Math.random(),x]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
 function open_(id,goal){skip=false;S.scene=id;S.card='';S.word='';S.num=0;S.n=0;S.goal=goal;S.fade=1;S.hopT=0;S.ear=0}
@@ -254,8 +295,8 @@ const lost=st=>S.mode==='cam'&&now()-S.lost>5&&now()-st.last>5;
 
 async function lompat(k){
   open_('lompat',3);await talk('a0',k);
-  const pool=opt.level==='b'?[4,5,6,7,8]:[2,3,4,5],a=shuffle(pool).slice(0,3).sort((x,y)=>x-y);
-  for(const N of a){if(skip)break;S.cnt=0;S.num=N;S.numT=now();await talk('l'+N,k);
+  const C=cfg('lompat'),pool=C?rentang(C[0],C[1],1,8):opt.level==='b'?[4,5,6,7,8]:[2,3,4,5],a=(pool.length>=3?shuffle(pool).slice(0,3):[0,1,2].map(i=>pool[i%pool.length])).sort((x,y)=>x-y);
+  for(const N of a){if(skip)break;S.cnt=0;S.num=N;S.numT=now();await talk(VOICE[opt.voice]['l'+N]?'l'+N:'clompat',k);
     let j=S.jumpN;const st={last:now()};
     while(S.cnt<N&&!skip){await frame();ok(k);const t=now();
       if(S.jumpN>j){j++;S.cnt++;st.last=t;sfx.pop(S.cnt-1);say('n'+S.cnt)}
@@ -265,9 +306,9 @@ async function lompat(k){
 
 const CMD={naik:()=>S.tL>.35&&S.tR>.35,satu:()=>Math.max(S.tL,S.tR)>.35&&Math.min(S.tL,S.tR)<-.05,rentang:()=>[S.tL,S.tR].every(v=>v>-.32&&v<.36),lompat:j=>S.jumpN>j,tepuk:()=>S.clap};
 async function dengar(k){
-  open_('dengar',5);await talk('d0',k);const two=opt.level==='b',st={last:now()};let prev='';
+  open_('dengar',5);await talk('d0',k);const C=cfg('dengar'),kk=Array.isArray(C)?C[0]:C??(opt.level==='b'?2:1),two=kk>1,set=Array.isArray(C)&&C[1]==='t'?['naik','satu','rentang',...(two?['tepuk']:[])]:Object.keys(CMD),st={last:now()};let prev='';
   for(let i=0;i<5&&!skip;i++){
-    const c=shuffle(Object.keys(CMD).filter(x=>x!==prev)).slice(0,two&&i>0?2:1);prev=c[c.length-1];
+    const c=shuffle(set.filter(x=>x!==prev)).slice(0,two&&i>0?kk:1);prev=c[c.length-1];
     S.card='';S.ear=now();
     for(let q=0;q<c.length;q++){if(q)await talk('lalu',k);await talk('c'+c[q],k)}
     for(const x of c){if(skip)break;const t0=now(),j=S.jumpN;let hold=0,p=now();st.last=t0;S.card='';
@@ -282,7 +323,7 @@ async function dengar(k){
   await panggil(k);await close_('d3',k)}
 
 async function patung(k){
-  open_('patung',3);S.dance=true;S.card='tari';await talk('p0',k);const need=opt.level==='b'?4:2.5;
+  open_('patung',3);S.dance=true;S.card='tari';await talk('p0',k);const need=cfg('patung')??(opt.level==='b'?4:2.5);
   for(let i=0;i<3&&!skip;i++){
     S.dance=true;S.frozen=false;S.card='tari';if(i)await talk('p2',k);musicG.gain.setTargetAtTime(lvl(),ac.currentTime,.1);
     await wait(5+Math.random()*3,k);if(skip)break;
@@ -296,7 +337,8 @@ const URUT='aiueobmsktpnldgrhjcywfzv',pilihBeda=(x,n,a)=>shuffle(a.filter(y=>y!=
 /* tempat huruf: sudut lengan. 2 pilihan = serong atas; 4 pilihan = serong atas dan samping */
 const SLOT2=[[-1,.5],[1,.5]],SLOT4=[[-1,.62],[1,.62],[-1,0],[1,0]];
 async function huruf(k){
-  open_('huruf',4);await talk('h0',k);const d=days()*2,a=URUT[d%24],b=URUT[(d+1)%24],aw=namaKunci(opt.nama)[0],L=[aw||a,aw&&aw!==a?a:b,b,aw||a],four=opt.level==='b';let first=!!aw;
+  open_('huruf',4);await talk('h0',k);const d=days()*2,a=URUT[d%24],b=URUT[(d+1)%24],aw=namaKunci(opt.nama)[0],four=opt.level==='b',C=cfg('huruf');let L=[aw||a,aw&&aw!==a?a:b,b,aw||a],first=!!aw;
+  if(C){const nm=[...namaKunci(opt.nama)],nama=C[0]==='*'&&nm.length;let p=nama?nm.slice(0,+C[1]||1):C[0]==='*'?['a','i']:[...C];if(p.length===1)p=[p[0],'a',p[0],'i'].filter((x,i,q)=>i%2===0||x!==q[0]);first=!!nama;L=nama?[0,1,2,3].map(i=>p[i%p.length]):(q=>[0,1,2,3].map(i=>q[i%q.length]))(shuffle(p))}
   for(const x of L){if(skip)break;const slots=four?SLOT4:SLOT2,alt=pilihBeda(x,slots.length-1,[...'abdeghikmnoprstu']),isi=shuffle([x,...alt]);
     S.num=x.toUpperCase();S.cnt=0;S.numT=now();S.opsi=slots.map((q,i)=>({c:isi[i],s:q[0],a:q[1],h:0,t:now()}));
     await talk('h_'+x,k);const st={last:now(),wr:0};let p=now();const t0=p;
@@ -311,13 +353,19 @@ async function huruf(k){
 
 const WARNA=[['merah','#ee3f2f'],['biru','#2b7de0'],['kuning','#ffc62e'],['hijau','#36b553']];
 function soal(jenis){const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),old=opt.level==='b';
+  if(jenis.length>1){const t=jenis[0];if(t==='n'){const[x,y]=jenis.slice(1).split('-').map(Number),r=rentang(x,y,1,6),i=pick(r),o=(r.length>1?r:[1,2,3,4,5,6]).filter(v=>v!==i),j=pick(o);return['qn'+i,{t:'n',v:i},{t:'n',v:j}]}
+    const pl=[...jenis.slice(1)].map(Number),i=pick(pl),j=pick(pl.length>1?pl.filter(v=>v!==i):[0,1,2,3].filter(v=>v!==i));
+    if(t==='w')return['qw'+i,{t:'w',v:i},{t:'w',v:j}];if(t==='b'){const c=WARNA[ri(0,3)][1];return['qb'+i,{t:'b',v:i,c},{t:'b',v:j,c}]}}
+  if(jenis==='g'){const a=ri(4,6),b=ri(1,3);return['qg2',{t:'n',v:a},{t:'n',v:b}]}
+  if(jenis==='u'){const g=ri(0,1),c=ri(0,2);return['qg'+g,{t:'z',v:g?.42:1,c},{t:'z',v:g?1:.42,c}]}
   if(jenis==='w'){const i=ri(0,3),j=(i+ri(1,3))%4;return['qw'+i,{t:'w',v:i},{t:'w',v:j}]}
   if(jenis==='b'){const i=ri(0,3),j=(i+ri(1,3))%4,c=WARNA[ri(0,3)][1];return['qb'+i,{t:'b',v:i,c},{t:'b',v:j,c}]}
   if(jenis==='n'){const i=ri(1,old?6:3);let j;do j=ri(1,old?6:4);while(j===i);return['qn'+i,{t:'n',v:i},{t:'n',v:j}]}
   const g=ri(0,2),c=ri(0,2);if(g===2){const a=ri(4,6),b=ri(1,3);return['qg2',{t:'n',v:a},{t:'n',v:b}]}return['qg'+g,{t:'z',v:g?.42:1,c},{t:'z',v:g?1:.42,c}]}
 async function pilih(k){
   open_('pilih',5);await talk('q0',k);
-  for(const j of shuffle(['w','b','n','z',pick(['w','b','n'])])){if(skip)break;const[id,yaa,bkn]=soal(j),kiri=Math.random()<.5;yaa.ok=1;S.opsi=kiri?[yaa,bkn]:[bkn,yaa];S.opsiT=now();S.pil=-1;S.h=0;
+  const PC=cfg('pilih'),daftar=PC?shuffle([0,1,2,3,4].map(i=>PC[i%PC.length])):shuffle(['w','b','n','z',pick(['w','b','n'])]);
+  for(const j of daftar){if(skip)break;const[id,yaa,bkn]=soal(j),kiri=Math.random()<.5;yaa.ok=1;S.opsi=kiri?[yaa,bkn]:[bkn,yaa];S.opsiT=now();S.pil=-1;S.h=0;
     const side=()=>{const a=S.tL>.1&&S.tR<-.2,b=S.tR>.1&&S.tL<-.2;return a?0:b?1:S.tx<-.15?0:S.tx>.15?1:-1};
     if(S.mode==='tap')S.tx=0;await talk(id,k);let awal=side(),p=now();const st={last:p},t0=p;
     for(;;){if(skip)break;await frame();ok(k);const t=now(),dt=Math.min(.1,t-p);p=t;const sd=S.seen||S.mode==='tap'?side():-1;if(sd!==awal)awal=-2;
@@ -343,7 +391,7 @@ async function sikat(k){
 const HUNT=[['m0','merah','#e8402c'],['m1','biru','#2b7de0'],['m2','bulat','#ff9a1f'],['m3','rapikan','#36a852'],['m4','peluk','#e8559a']];
 const yes=(t,f)=>{const b=$('yes');b.hidden=!t;b.textContent=t||'';b.onclick=f||null};
 async function misi(k){
-  open_('misi',1);const h=HUNT[days()%HUNT.length];S.card='';talk(h[0],k).catch(()=>{});
+  open_('misi',1);const hi=S.cfg?HARI[days()][1]:-1,h=HUNT[hi>=0?hi:days()%HUNT.length];S.card='';talk(h[0],k).catch(()=>{});
   S.word=h[1];S.wordT=now();S.wordC=h[2];S.listen=0;let done=false,gone=false,back=0;const t0=now();yes('Sudah!',()=>done=true);
   try{while(!done&&!skip){await frame();ok(k);const t=now();if(S.mode==='cam'){if(!S.seen&&t-S.lost>2.5)gone=true;if(gone&&S.seen){back=back||t;if(t-back>1.2)done=true}else back=0}if(t-t0>100)done=true}}finally{yes('')}
   S.word='';S.wordC='';await close_('m9',k)}
@@ -388,13 +436,13 @@ async function play(mode,only){
     loadVoice(opt.voice+'-0').catch(()=>{});for(const q of[1,2])fetch('suara/'+opt.voice+'-'+q+'.mp3?v=5').catch(()=>{});
     $('msg').hidden=true;$('home').hidden=true;$('hud').hidden=false;$('cam').hidden=mode!=='cam';
     try{S.lock=await navigator.wakeLock?.request('screen')}catch{}
-    ok(k);S.hm=only?0:hariPilih||depan();if(!TANPA[only])logPlay(0);S.stars=0;S.scene='siap';S.fade=1;S.tL=S.tR=-.8;S.seen=false;S.jumpN=0;onPose.b=null;if(mode==='tap'&&TANPA[only]){await RUN[only](k);S.scene='night';S.fade=1;S.stars=0;S.tL=S.tR=-.9;$('hud').hidden=true;$('sleep').hidden=false;S.awake=false;setTimeout(()=>k===run&&musicG.gain.setTargetAtTime(0,ac.currentTime,2),6000);S.lock?.release?.().catch(()=>{});return}
+    ok(k);S.hm=only?0:hariPilih||depan();S.cfg=only?null:HARI[days()][opt.level==='b'?3:2];if(!TANPA[only])logPlay(0);S.stars=0;S.scene='siap';S.fade=1;S.tL=S.tR=-.8;S.seen=false;S.jumpN=0;onPose.b=null;if(mode==='tap'&&TANPA[only]){await RUN[only](k);S.scene='night';S.fade=1;S.stars=0;S.tL=S.tR=-.9;$('hud').hidden=true;$('sleep').hidden=false;S.awake=false;setTimeout(()=>k===run&&musicG.gain.setTargetAtTime(0,ac.currentTime,2),6000);S.lock?.release?.().catch(()=>{});return}
     S.wave=true;await panggil(k);await talk('halo',k);S.wave=false;
     if(mode==='cam'){
       let good=0,p=now(),ask=0;S.guide=true;
       while(good<1.2&&!skip){await frame();ok(k);const t=now();good=S.seen?good+t-p:0;p=t;if(t>ask&&!talking){ask=t+11;say('siap')}}
       S.guide=false;if(!skip){sfx.star();await talk('lihat',k)}skip=false}
-    const L=only?[only]:(d=>[['burung','kelinci','gajah'][d%3],d%2?'patung':'dengar',d%2?'pilih':'lompat','huruf','misi'])(days());
+    const L=only?[only]:(d=>[['burung','kelinci','gajah'][d%3],...HARI[d][0],'misi'])(days());
     for(const id of L)await(RUN[id]?RUN[id](k):mission(id,k));
     if(only){home();return}
     logPlay(1);S.scene='night';S.fade=1;S.tL=S.tR=-.9;stopCam();$('hud').hidden=true;
@@ -407,7 +455,7 @@ async function play(mode,only){
   }finally{$('play').disabled=$('eat').disabled=$('brush').disabled=$('tapplay').disabled=false}
 }
 function info(t){$('msg').textContent=t;$('msg').hidden=false}
-function home(){run++;S.hm=0;hariPilih=0;S.opsi=null;S.gosok=S.busa=0;sapa();S.dance=S.frozen=false;S.num=S.ear=S.eatT=0;S.wordC='';yes('');hush();stopCam();S.scene='home';S.fade=1;S.word='';S.card='';S.guide=false;S.wave=false;S.tL=S.tR=-.8;S.tx=0;S.stars=0;S.bits=[];$('hud').hidden=$('sleep').hidden=true;$('home').hidden=false;if(ac)musicG.gain.setTargetAtTime(lvl(),ac.currentTime,.4);S.lock?.release?.().catch(()=>{})}
+function home(){run++;S.hm=0;S.cfg=null;hariPilih=0;S.opsi=null;S.gosok=S.busa=0;sapa();S.dance=S.frozen=false;S.num=S.ear=S.eatT=0;S.wordC='';yes('');hush();stopCam();S.scene='home';S.fade=1;S.word='';S.card='';S.guide=false;S.wave=false;S.tL=S.tR=-.8;S.tx=0;S.stars=0;S.bits=[];$('hud').hidden=$('sleep').hidden=true;$('home').hidden=false;if(ac)musicG.gain.setTargetAtTime(lvl(),ac.currentTime,.4);S.lock?.release?.().catch(()=>{})}
 
 /* ---------- log for the 3-day test ---------- */
 const today=()=>{const d=new Date;return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
