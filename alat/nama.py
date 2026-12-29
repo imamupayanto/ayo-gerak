@@ -8,7 +8,7 @@ import os, re, sys, json, subprocess, collections, numpy as np, soundfile as sf,
 from parselmouth.praat import call
 SR=44100; HERE=os.path.dirname(os.path.abspath(__file__)); OUT=os.path.join(HERE,'..','suara','nama'); CACHE=os.path.join(HERE,'.cache')
 # suara: gaya, forman, nada tengah Hz, pelebaran nada
-VO={1:("F2",1.16,325,1.4),2:("F2",1.05,275,1.35),3:("F4",1.2,335,1.3),4:("M1",1.12,200,1.45)}
+VO={1:("F2",1.16,325,1.4),2:("F2",1.05,275,1.35)}
 # ejaan bunyi untuk nama yang tulisannya beda dari pengucapannya
 BUNYI=dict(xavier="Savier",queen="Kuin",queensha="Kuinsa",qiana="Kiana",zayn="Zein",khanza="Hanza",khansa="Hansa",khaira="Haira",khalid="Halid",khalisa="Halisa",khadijah="Hadijah",chika="Cika",icha="Ica",michelle="Misel",grace="Greis",celine="Selin",jasmine="Yasmin",yasmine="Yasmin",kenzie="Kenzi",kaesang="Kaesang",dzaki="Zaki",hafidz="Hafiz",nadhif="Nadif",ghani="Gani",mecca="Meka",lovely="Lafli",joshua="Yosua",jonathan="Yonatan",ryan="Rayen",brian="Brayen",bryan="Brayen",rizky="Rizki",freya="Freya",fathan="Fatan",athar="Atar",athaya="Ataya",sheila="Syeila",shaka="Syaka",shakila="Syakila",shanum="Syanum",shazia="Syazia",shafa="Syafa",alesha="Alesya",asha="Asya",aisha="Aisya",keisha="Keisya",danish="Danis",luthfi="Lutfi",ramadhan="Ramadan",yudha="Yuda",callista="Kalista",calista="Kalista",clara="Klara",oscar="Oskar",ikhsan="Ihsan",hannah="Hana",zidane="Zidan")
 kunci=lambda s:re.sub(r'[^a-z]','',s.lower())

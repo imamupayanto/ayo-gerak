@@ -11,9 +11,9 @@ Situs statis tanpa proses build. Kamera hanya jalan lewat `https` atau `localhos
 
 ## Isi
 - `index.html`: seluruh kode game
-- `suara/`: 4 pilihan suara pemandu, dibagi per kelompok misi. Potongan waktunya ada di `VOICE` dalam `index.html`, jadi keduanya harus diganti bersamaan.
+- `suara/`: 2 pilihan suara pemandu, dibagi per kelompok misi. Potongan waktunya ada di `VOICE` dalam `index.html`, jadi keduanya harus diganti bersamaan.
 - `suara/nama/`: rekaman panggilan nama dan `daftar.json`
-- `alat/`: `nama.txt` (daftar nama) dan `nama.py` (pembuat rekaman untuk nama baru)
+- `alat/`: `nama.txt` dan `nama.py` (nama baru), `kalimat.json` dan `kalimat.py` (kalimat baru)
 - `pose/`: pembaca gerak MediaPipe Pose (Apache 2.0)
 - `three/`: three.js 0.180.0 (MIT)
 
