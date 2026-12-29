@@ -1,4 +1,4 @@
-"""Menambah atau mengganti kalimat Gembul di kedua suara.
+"""Menambah atau mengganti kalimat Tumpi di kedua suara.
 Pakai, dari folder utama repo (butuh ffmpeg):
   pip install supertonic praat-parselmouth soundfile
   1. Tambah/ubah baris di alat/kalimat.json: "kunci": [kelompok, "teks"]

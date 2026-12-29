@@ -1,6 +1,6 @@
-# Ayo Gerak! bersama Gembul
+# Ayo Gerak! bersama Tumpi
 
-Game gerak 3D untuk anak usia 3–6 tahun. Anak bermain di depan kamera HP, lalu Gembul ikut bergerak.
+Game gerak 3D untuk anak usia 3–6 tahun. Anak bermain di depan kamera HP, lalu Tumpi ikut bergerak.
 
 Satu sesi berisi lima misi yang berganti tiap hari: tirukan hewan, Dengar dan Lakukan atau Jadi Patung, Lompat Angka atau Pilih Kiri-Kanan, Tangkap Huruf, lalu misi tanpa layar. Ada juga Makan bareng dan Sikat gigi tanpa kamera. Usia, nama anak, dan suara diatur di menu Orang tua.
 

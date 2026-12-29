@@ -1,4 +1,4 @@
-"""Membuat rekaman panggilan nama untuk Gembul.
+"""Membuat rekaman panggilan nama untuk Tumpi.
 Pakai: tambahkan nama di alat/nama.txt, lalu dari folder utama jalankan
   pip install supertonic praat-parselmouth soundfile
   python3 alat/nama.py
