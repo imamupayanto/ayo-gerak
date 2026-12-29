@@ -206,5 +206,13 @@
 "r10": [3, "Sudah waktunya siap tidur. Ayo, tarik napas pelan-pelan bareng Gembul!"],
 "r11": [3, "Tarik napas."],
 "r12": [3, "Hembuskan pelan-pelan."],
-"r13": [3, "Selamat tidur. Mimpi indah, ya!"]
+"r13": [3, "Selamat tidur. Mimpi indah, ya!"],
+"gm0": [3, "Ayo, nyetir mobil! Miringkan badanmu ke kiri atau ke kanan, untuk ambil bintang!"],
+"gm1": [3, "Lampu merah! Jongkok dulu, mobilnya berhenti!"],
+"gm2": [3, "Lampu hijau! Ayo, jalan lagi!"],
+"gm3": [3, "Hore, kita sampai! Kamu sopir yang hebat!"],
+"lr0": [3, "Ayo, lari di tempat bareng Gembul!"],
+"lr1": [3, "Ada batu! Lompat!"],
+"lr2": [3, "Ada dahan! Jongkok!"],
+"lr3": [3, "Wah, larimu kencang sekali! Hebat!"]
 }
