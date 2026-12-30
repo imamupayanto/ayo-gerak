@@ -135,7 +135,7 @@ input[type=checkbox]{width:28px;height:28px;accent-color:var(--coral)}
   <p>Sikat gigi: sekitar 2 menit, tanpa kamera. Bantu anak menyikat sampai bersih.</p>
   <p>Makan bareng: tanpa kamera. Tumpi makan dan mengajak ngobrol, lalu pamit paling lama 8 menit. Dampingi anak, pastikan ia duduk, dan jangan paksa menghabiskan makanan.</p>
   <h3>Toko Tumpi</h3>
-  <p>Setiap selesai satu Petualangan dengan kamera, bintang yang didapat anak masuk ke tabungan di HP ini. Setiap kegiatan Keseharian yang selesai sampai akhir menambah 3 bintang. Bintang bisa ditukar topi, kacamata, dan aksesoris lain untuk Tumpi. Harganya tetap, tidak ada hadiah acak, dan tidak ada pembelian dengan uang.</p>
+  <p>Setiap selesai satu Petualangan dengan kamera, bintang yang didapat anak masuk ke tabungan di HP ini. Setiap kegiatan Keseharian yang selesai sampai akhir menambah 3 bintang. Bintang bisa ditukar topi, kacamata, baju, sepatu, ransel, jubah, dan aksesoris lain untuk Tumpi. Harganya tetap, tidak ada hadiah acak, dan tidak ada pembelian dengan uang.</p>
   <h3>Privasi dan suara</h3>
   <p>Gambar kamera diproses di HP ini saja, tidak direkam dan tidak dikirim. Mikrofon hanya dipakai untuk tahu anak sudah bersuara saat diminta menyebut kata: suaranya tidak direkam, tidak dikirim, dan katanya tidak dikenali. Kalau mikrofon tidak diizinkan, game tetap jalan. Nama anak hanya tersimpan di HP ini. Suara Tumpi dibuat dengan AI (Supertonic 3). Pembaca gerak memakai MediaPipe, dan tampilan 3D memakai three.js.</p>
   <p style="margin-top:18px"><button id="close" class="big">Selesai</button></p>
@@ -212,11 +212,21 @@ async function dengarSuara(k,maks=4.5){if(!micA||mic?.getAudioTracks()[0]?.ready
 async function feed(){if(!stream||!pose||busy||vid.readyState<2||now()-lastSend<.07)return;busy=true;lastSend=now();try{await pose.send({image:vid})}catch(e){console.warn(e)}busy=false}
 /* Titik tubuh -> angkatan lengan -1 (turun) .. 1 (atas). Sisi layar dicerminkan. */
 /* sinyal untuk game Mode bebas, ambangnya sendiri: miring badan untuk setir, jongkok, lari di tempat */
-function gerak2(p,sw,asp=1){const G=gerak2.b??={ns:p[0].y};
-  /* pegang setir: dua pergelangan tangan di depan dada (tidak menjuntai, tidak terentang); miringnya garis kedua tangan = arah setir */
-  {const v=i=>(p[i].visibility??1)>.35,shY=(p[11].y+p[12].y)/2,cx=(p[11].x+p[12].x)/2;let on=false;if(v(15)&&v(16)){const a=p[15],b=p[16],dx=(a.x-b.x)*asp,dy=a.y-b.y,jr=Math.hypot(dx,dy),ty=((a.y+b.y)/2-shY)/sw;on=ty>-.6&&ty<1.4&&jr/sw<1.7&&Math.abs(((a.x+b.x)/2-cx)*asp)/sw<1;if(on)S.steerH=lerp(S.steerH||0,clamp(-dy/Math.max(jr,.3*sw)*2.2,-1,1),.3)}S.setir=lerp(S.setir||0,on?1:0,.2)}
-const tilt=(p[11].y-p[12].y)/sw;S.steer=lerp(S.steer||0,clamp(-tilt*2.6+S.tx*1.6,-1,1),.35);
-  const dn=(p[0].y-G.ns)/sw;S.jongkok=dn>.55;if(!S.jongkok)G.ns=lerp(G.ns,p[0].y,.015);S.lari=lerp(S.lari||0,S.move>1.3?1:0,.15)}
+function gerak2(p,sw,asp=1){const G=gerak2.b??={ns:p[0].y,top:null,up:0,air:0,lj:-9,jk:-9},t=now(),vis=(i,q=.2)=>(p[i].visibility??1)>q,shY=(p[11].y+p[12].y)/2;
+  /* pegang setir: dua tangan di depan badan. Tidak dihitung kalau tangan menjuntai (pergelangan jauh di bawah siku), terentang lebar, atau tinggi di atas kepala. Miring garis kedua tangan = arah setir */
+  {const cx=(p[11].x+p[12].x)/2;let on=false;
+    if(vis(15)&&vis(16)){const a=p[15],b=p[16],dx=(a.x-b.x)*asp,dy=a.y-b.y,jr=Math.hypot(dx,dy),ty=((a.y+b.y)/2-shY)/sw,juntai=i=>vis(i-2)?(p[i].y-p[i-2].y)/sw>.55:(p[i].y-shY)/sw>1.1;
+      on=ty>-1.1&&ty<1.6&&jr/sw<3&&Math.abs(((a.x+b.x)/2-cx)*asp)/sw<1.5&&!juntai(15)&&!juntai(16);
+      if(on)S.steerH=lerp(S.steerH||0,clamp(-dy/Math.max(jr,.4*sw)*2,-1,1),.3)}
+    S.setir=lerp(S.setir||0,on?1:0,on?.35:.08)}
+  const tilt=(p[11].y-p[12].y)/sw;S.steer=lerp(S.steer||0,clamp(-tilt*2.6+S.tx*1.6,-1,1),.35);
+  const dn=(p[0].y-G.ns)/sw;S.jongkok=dn>.55;if(!S.jongkok)G.ns=lerp(G.ns,p[0].y,.015);S.lari=lerp(S.lari||0,S.move>1.3?1:0,.15);
+  /* lompat khusus game Lari: pinggul dan bahu naik jelas di atas posisi berdiri tertinggi, dua bingkai berturut-turut.
+     Goyang badan saat lari di tempat dan berdiri lagi sesudah jongkok tidak dihitung. */
+  {const hp=vis(23,.3)&&vis(24,.3)?(p[23].y+p[24].y)/2:null,y=hp==null?shY:(hp+shY)/2,k=+opt.sens/.42;if(S.jongkok)G.jk=t;
+    if(G.top==null)G.top=y;const naik=(G.top-y)/sw;
+    if(!G.air){if(naik>.2*k&&t-G.jk>.8){if(++G.up>=2&&t-G.lj>.55){G.air=1;G.lj=t;S.jumpL=(S.jumpL||0)+1}}else G.up=0;G.top=y<G.top?lerp(G.top,y,.06):Math.min(y,G.top+sw*.004)}
+    else if(naik<.08*k||t-G.lj>1)G.air=0}}
 function onPose(p,asp){
   const vis=i=>(p[i].visibility??1);
   if(!p||vis(11)<.5||vis(12)<.5||vis(0)<.4){S.seen=false;return}
@@ -445,9 +455,9 @@ async function makan(k){
   skip=false;S.eatT=0;logPlay('m');S.wave=true;await talk('e10',k);S.wave=false;return now()-t0>=60&&bites>0}
 /* ---------- game Mode bebas: Nyetir mobil dan Lari Tumpi (tanpa skor, tanpa hukuman) ---------- */
 async function mobil(k){open_('mobil',8);const G=S.game=S.jg={type:'mobil',x:0,d:0,it:[],light:0,lt:0,stop:0,spd:0};gerak2.b=null;
-  try{await talk('gm0',k);const t0=now(),st={last:now()};let p=now(),next=now()+1,lampu=now()+16,ajak=now();
+  try{await talk('gm0',k);const t0=now(),st={last:now()};let p=now(),next=now()+1,lampu=now()+16,ajak=now(),lp=now();
     while(S.n<8&&!skip&&now()-t0<100){await frame();ok(k);const t=now(),dt=Math.min(.1,t-p);p=t;
-      const pegang=S.seen&&S.setir>.5;G.x=lerp(G.x,pegang?S.steerH*1.15:G.x,.12);const merah=G.light===1;G.spd=lerp(G.spd,merah?(S.jongkok||!pegang||t-G.lt>12?0:.3):pegang?1:0,.03);
+      const pegang=S.seen&&S.setir>.5;if(pegang)lp=t;G.x=lerp(G.x,pegang?S.steerH*1.15:G.x,.12);const merah=G.light===1;G.spd=lerp(G.spd,merah?(S.jongkok||!pegang||t-G.lt>12?0:.3):pegang?1:t-lp>8&&S.seen?.35:0,.03);
       if(!pegang&&S.seen&&t-ajak>9&&!talking){ajak=t;say('gm4')}
       if(merah&&G.spd<.06){G.stop+=dt;if(G.stop>1.5){G.light=2;G.lt=t;S.happy=t;sfx.star();say('gm2')}}
       if(G.light===2&&t-G.lt>2.5)G.light=0;
@@ -459,14 +469,14 @@ async function mobil(k){open_('mobil',8);const G=S.game=S.jg={type:'mobil',x:0,d
   }finally{S.game=null}
   await close_('gm3',k)}
 async function lari(k){open_('lari',10);const G=S.game=S.jg={type:'lari',d:0,ob:[],it:[],spd:0,jump:0,duck:0,bump:0,x:0,v:0};gerak2.b=null;
-  try{await talk('lr0',k);await talk('lr4',k);const t0=now(),st={last:now()};let p=now(),next=now()+4,nb=now()+2,j=S.jumpN,jt=-9;
+  try{await talk('lr0',k);await talk('lr4',k);const t0=now(),st={last:now()};let p=now(),next=now()+4,nb=now()+2,j=S.jumpL||0,jt=-9,ld=-9;
     while(S.n<10&&!skip&&now()-t0<120){await frame();ok(k);const t=now(),dt=Math.min(.1,t-p);p=t;
-      if(S.jumpN>j){j=S.jumpN;jt=t}G.spd=lerp(G.spd,S.seen&&S.lari>.5?1:.3,.04);G.d+=dt*G.spd;G.jump=t-jt<.7?Math.sin((t-jt)/.7*Math.PI):0;G.duck=lerp(G.duck,S.jongkok?1:0,.25);
+      if((S.jumpL||0)>j){j=S.jumpL;jt=t}G.spd=lerp(G.spd,S.seen&&S.lari>.5?1:.3,.04);G.d+=dt*G.spd;G.jump=t-jt<.7?Math.sin((t-jt)/.7*Math.PI):0;G.duck=lerp(G.duck,S.jongkok?1:0,.25);if(G.duck>.6)ld=t;
       G.x=lerp(G.x,S.seen?S.steer*1.15:G.x,.12);const tahan=G.ob.some(o=>!o.done&&o.x<=.3);G.v=tahan?0:.16+G.spd*.24;
       if(t>next&&!G.ob.some(o=>!o.done)){const ty=pick(['batu','dahan']);G.ob.push({ty,x:1.1,w:0});next=t+4.5}
       for(const o of G.ob){if(o.done){o.x-=dt*.5;continue}
         if(o.x>.3){o.x-=dt*(.16+G.spd*.24);if(o.x<.55&&!o.said){o.said=1;say(o.ty==='batu'?'lr1':'lr2')}continue}
-        const bisa=o.ty==='batu'?G.jump>.25:G.duck>.6;
+        const bisa=o.ty==='batu'?t-jt<1:G.duck>.6||t-ld<.8;
         if(bisa||o.w>6){o.done=t;S.n++;st.last=t;sfx.star();S.happy=t;next=Math.max(next,t+2.5)}else{o.w+=dt;G.bump=t;if(o.w>2.5&&!o.ulang&&!talking){o.ulang=1;say(o.ty==='batu'?'lr1':'lr2')}}}
       G.ob=G.ob.filter(o=>o.x>-.3);
       /* bintang di jalur kiri, tengah, kanan: miringkan badan untuk mengambilnya */
@@ -650,6 +660,10 @@ function makeTumpi(){
   AK.mahkota=grp(hd,0,1.02,0);add(AK.mahkota,new T.CylinderGeometry(.42,.45,.2,32,1,true),M('#ffc62e',.3,{metalness:.35,side:T.DoubleSide}),0,.1,0);for(let i=0;i<6;i++){const a=i/6*TAU;add(AK.mahkota,new T.ConeGeometry(.08,.22,10),gold,Math.sin(a)*.42,.3,Math.cos(a)*.42);ball(AK.mahkota,i%2?'#22a6b8':'#f0563f',Math.sin(a)*.445,.1,Math.cos(a)*.445,.05,.05,.05,.3)}
   AK.kacamata=grp(hd);for(const s of[-1,1]){const f=grp(AK.kacamata,s*.3,.54,.76);f.rotation.y=s*.33;add(f,new T.TorusGeometry(.2,.035,10,32),M('#f0563f',.4),0,0,0,1,1,1,false);add(f,new T.CircleGeometry(.2,28),new T.MeshStandardMaterial({color:'#bfe6fb',transparent:true,opacity:.28,roughness:.1}),0,0,-.01,1,1,1,false)}add(AK.kacamata,cap(.025,.12),M('#f0563f',.4),0,.58,.79,1,1,1,false).rotation.z=Math.PI/2;
   AK.dasi=grp(bob,0,1.26,.57);AK.dasi.rotation.x=-.25;for(const s of[-1,1]){const w=add(AK.dasi,new T.ConeGeometry(.13,.26,4),M('#22a6b8',.6),s*.13,0,0,1,1,.5);w.rotation.z=s*Math.PI/2}ball(AK.dasi,'#1b8796',0,0,.03,.065,.065,.05,.6);
+  AK.kaos=grp(bob);add(AK.kaos,body,M('#f0563f',.8),0,1.02,0,1.07,.8,1.07);{const b2=star3(AK.kaos,'#ffc93c');b2.scale.setScalar(.12);b2.position.set(0,.98,.76)}for(const a of o.arms){const l=add(a.r,cap(.2,.2),M('#f0563f',.8),.18,0,0);l.rotation.z=Math.PI/2;l.userData.ak='kaos';AK.kaos.userData.lengan=(AK.kaos.userData.lengan||[]).concat(l)}
+  {const sp2=o.legs.map(l=>{const g2=grp(l);ball(g2,'#2b7de0',0,-.39,.08,.3,.16,.36,.5);ball(g2,'#fff6df',0,-.49,.08,.31,.05,.37,.7);ball(g2,'#ffc93c',0,-.33,.3,.07,.05,.05,.5);return g2});AK.sepatu={set visible(v){sp2.forEach(g2=>g2.visible=v)},get visible(){return sp2[0].visible}}}
+  AK.ransel=grp(bob);add(AK.ransel,new T.BoxGeometry(.72,.78,.32),M('#ff9a1f',.7),0,1.0,-.74);add(AK.ransel,new T.BoxGeometry(.5,.3,.12),M('#e07a10',.7),0,.85,-.92);for(const s2 of[-1,1])add(AK.ransel,cap(.045,.5),M('#22304f',.6),s2*.26,1.32,-.45).rotation.x=.9;
+  AK.jubah=grp(bob,0,1.46,0);add(AK.jubah,new T.CylinderGeometry(.5,.85,1.15,28,1,true,Math.PI/2,Math.PI),M('#8f6be0',.75,{side:T.DoubleSide}),0,-.56,0);add(AK.jubah,new T.TorusGeometry(.5,.05,8,28,Math.PI),M('#ffc93c',.6),0,0,0).rotation.set(Math.PI/2,0,Math.PI);
   /* mobil untuk game Nyetir mobil: menempel di tubuh, depan = +z */
   const car=o.car=grp(root,0,-.35,0),cm=M('#f0563f',.45),dk=M('#22304f',.5);
   add(car,new T.BoxGeometry(1.9,.48,2.9),cm,0,.56,.2);add(car,new T.BoxGeometry(1.84,.26,.55),cm,0,.92,1.37);add(car,new T.BoxGeometry(1.3,.75,.16),M('#ffc93c',.8),0,1.0,-.9);
@@ -680,7 +694,7 @@ function pose3(o,q){ /* q: t,dt,L,R,trunk,mouth,cos,sleep,happy,hop,fly,sit,look
   o.brush.visible=!!q.brush;o.teeth.visible=!!q.teeth;o.foam.visible=q.foam>.02;o.foam.scale.setScalar(Math.max(.01,q.foam||0)*1.15);if(q.brush){o.arms[1].q.rotation.y=-1.5;o.arms[1].r.rotation.z=.4+(q.fy||0)*.05;o.brush.rotation.set(1.5,0,0);o.brush.position.z=.05+Math.sin(t*12)*.075*(q.gosok||0);o.mouth.scale.set(1.12,1.0,1)}
   o.bird.visible=o.btail.visible=q.cos==='burung';o.bunny.visible=o.puff.visible=q.cos==='kelinci';o.cap.visible=q.cos==='tidur';o.bears.forEach((b,i)=>{b.rotation.x=-o.ea*.9;b.rotation.z=(i?-1:1)*(.16-o.ea*.25)});
   /* aksesoris: topi disembunyikan kalau sedang pakai kostum kepala */
-  const kp=!['burung','kelinci','tidur'].includes(q.cos);for(const k in o.ak)o.ak[k].visible=!!q.ak?.[k]&&(kp||k==='kacamata'||k==='dasi');
+  const kp=!['burung','kelinci','tidur'].includes(q.cos),bp=!['burung','kelinci'].includes(q.cos);for(const k in o.ak)o.ak[k].visible=!!q.ak?.[k]&&(k==='ransel'||k==='jubah'?bp:k==='topi'||k==='pesta'||k==='mahkota'?kp:true);for(const l of o.ak.kaos.userData.lengan)l.visible=o.ak.kaos.visible;o.ak.jubah.rotation.x=-(q.wind||0)*(.35+Math.sin(t*9)*.08)-(q.run||0)*.15;
   o.food.visible=!!q.food;
   /* nyetir: dua tangan di setir, setir ikut berputar */
   o.car.visible=!!q.drive;if(q.drive){o.arms.forEach((a,i)=>{a.q.rotation.y=(i?-1:1)*1.72;a.r.rotation.z=(.04+(i?1:-1)*q.steer*.2)*Math.PI/2});o.setir.children[0].rotation.z=q.steer*.75}
@@ -914,7 +928,7 @@ function draw(){
   if(sleepy)for(let i=0;i<3;i++){const q=(t*.28+i/3)%1;tmp.set(.75+q*.5,2.35+q*.9,.3).project(cam);g.globalAlpha=Math.sin(q*Math.PI);const f=(24+q*34)*u;g.font=`800 ${f}px "Baloo 2",sans-serif`;g.textAlign='center';const X=(tmp.x*.5+.5)*W,Y=(.5-tmp.y*.5)*H;g.fillStyle='#4b62c9';g.fillText('z',X+2,Y+3);g.fillStyle='#fff4cf';g.fillText('z',X,Y);g.globalAlpha=1}
   if(S.game){const G=S.game,n=S.goal,pp=Math.min(30*u,W*.8/(n+1),34),wd=pp*1.15*n+pp*.5,cy=port?92:38;rr(W/2-wd/2,cy-pp*.62,wd,pp*1.24,pp*.62,'#fffaf0cc',1);
     for(let i=0;i<n;i++){const on=i<S.n,X=W/2+(i-(n-1)/2)*pp*1.15,r=pp*.48*(on&&i===S.n-1?1+Math.max(0,.5-(t-S.happy))*1.2:1);g.fillStyle=on?'#ffc93c':'#22304f2e';g.beginPath();for(let j=0;j<10;j++){const q=j%2?r*.45:r,a2=j*Math.PI/5-Math.PI/2;g.lineTo(X+Math.cos(a2)*q,cy+Math.sin(a2)*q)}g.closePath();g.fill()}
-    if(G.type==='mobil'&&S.seen&&!(S.setir>.5)){const f=Math.max(16,Math.min(W,H)*.045),tx='Dua tangan ke depan, pegang setir',tw=(g.font=`800 ${f}px "Baloo 2",sans-serif`,g.measureText(tx).width);rr(W/2-tw/2-18,H*.78-f,tw+36,f*1.9,f,'#fffaf0ee',1);g.fillStyle='#22304f';g.textAlign='center';g.textBaseline='middle';g.fillText(tx,W/2,H*.78-f+f*.95);g.textBaseline='alphabetic'}
+    if(G.type==='mobil'&&S.seen){const sip=S.setir>.5,f=Math.max(16,Math.min(W,H)*.045),tx=sip?'✓ Setir dipegang!':'Dua tangan ke depan, pegang setir',tw=(g.font=`800 ${f}px "Baloo 2",sans-serif`,g.measureText(tx).width);rr(W/2-tw/2-18,H*.78-f,tw+36,f*1.9,f,sip?'#36b553ee':'#fffaf0ee',1);g.fillStyle=sip?'#fff':'#22304f';g.textAlign='center';g.textBaseline='middle';g.fillText(tx,W/2,H*.78-f+f*.95);g.textBaseline='alphabetic'}
     if(G.light){const lx=W-70,ly=port?140:72;rr(lx,ly,48,98,14,'#22304f',1);[['#f0563f',1],['#36b553',2]].forEach(([c,on],i)=>{g.fillStyle=G.light===on?c:'#3c4663';g.beginPath();g.arc(lx+24,ly+27+i*44,15,0,TAU);g.fill()})}}
   if(S.fade>0){S.fade-=dt*2.2;g.globalAlpha=clamp(S.fade,0,1);g.fillStyle='#fffaf0';g.fillRect(0,0,W,H);g.globalAlpha=1}
   $('cam').className=S.seen?'ok':'';
@@ -924,11 +938,15 @@ function draw(){
 $('play').onclick=()=>play('cam');$('tapplay').onclick=()=>play('tap');$('eat').onclick=()=>play('tap','makan');$('brush').onclick=()=>play('tap','sikat');$('beres').onclick=()=>play('tap','beres');$('baju').onclick=()=>play('tap','baju');$('tidur').onclick=()=>play('tap','tidur');
 for(const[id,n]of[['dengar','Dengar dan Lakukan'],['lompat','Lompat Angka'],['patung','Jadi Patung'],['huruf','Tangkap Huruf'],['pilih','Pilih Kiri-Kanan'],['misi','Misi tanpa layar'],['burung','Burung'],['kelinci','Kelinci'],['gajah','Gajah']]){const b=document.createElement('button');b.className='soft';b.textContent=n;b.onclick=()=>{hush();$('panel').hidden=true;play('cam',id)};$('picks').append(b);const f=b.cloneNode(true);f.onclick=()=>play('cam',id);$('bebasMisi').append(f)}
 $('gMobil').onclick=()=>play('cam','mobil');
-const AKS=[['topi','Topi','kepala',5],['kacamata','Kacamata','mata',8],['dasi','Dasi kupu-kupu','leher',10],['pesta','Topi pesta','kepala',15],['mahkota','Mahkota','kepala',25]];
+const AKS=[['topi','Topi','kepala',5],['kacamata','Kacamata','mata',8],['dasi','Dasi kupu-kupu','leher',10],['pesta','Topi pesta','kepala',15],['mahkota','Mahkota','kepala',25],['kaos','Kaos bintang','badan',12],['sepatu','Sepatu','kaki',10],['ransel','Ransel','punggung',15],['jubah','Jubah pahlawan','punggung',20]];
 const IKON={topi:'<ellipse cx="32" cy="46" rx="28" ry="7" fill="#ffc93c"/><path d="M16 46c0-17 6-25 16-25s16 8 16 25z" fill="#f0563f"/><rect x="16" y="37" width="32" height="5" fill="#fff6df"/>',
  kacamata:'<circle cx="19" cy="34" r="11" fill="#bfe6fb" stroke="#f0563f" stroke-width="5"/><circle cx="45" cy="34" r="11" fill="#bfe6fb" stroke="#f0563f" stroke-width="5"/><path d="M29 31q3-3 6 0" stroke="#f0563f" stroke-width="4" fill="none"/>',
  dasi:'<path d="M32 32 8 18v28zM32 32l24-14v28z" fill="#22a6b8"/><circle cx="32" cy="32" r="7" fill="#1b8796"/>',
  pesta:'<path d="M32 8 14 56h36z" fill="#8f6be0"/><path d="M24 33h16M19 46h26" stroke="#ffc93c" stroke-width="5"/><circle cx="32" cy="9" r="6" fill="#ff7d6e"/>',
+ kaos:'<path d="M22 8l-14 8 6 12 6-3v31h24V25l6 3 6-12-14-8c-2 5-6 7-10 7s-8-2-10-7z" fill="#f0563f"/><path d="M32 30l3 6 6 1-5 4 1 6-5-3-5 3 1-6-5-4 6-1z" fill="#ffc93c"/>',
+ sepatu:'<path d="M6 42c0-9 4-15 10-15l8 6c6 4 16 4 24 6 8 2 10 6 10 10v3H6z" fill="#2b7de0"/><rect x="6" y="47" width="52" height="7" rx="3" fill="#fff6df"/>',
+ ransel:'<rect x="14" y="14" width="36" height="42" rx="10" fill="#ff9a1f"/><rect x="20" y="34" width="24" height="14" rx="4" fill="#e07a10"/><path d="M24 14a8 8 0 0 1 16 0" stroke="#22304f" stroke-width="4" fill="none"/>',
+ jubah:'<path d="M20 10h24l12 46H8z" fill="#8f6be0"/><path d="M20 10q12 8 24 0" stroke="#ffc93c" stroke-width="4" fill="none"/>',
  mahkota:'<path d="M8 50V22l12 12 12-18 12 18 12-12v28z" fill="#ffc62e"/><circle cx="20" cy="42" r="4" fill="#f0563f"/><circle cx="32" cy="42" r="4" fill="#22a6b8"/><circle cx="44" cy="42" r="4" fill="#f0563f"/>'};
 function tokoIsi(){$('bintangN').textContent=$('bintangT').textContent=TK.b;const L=$('tokoL');L.textContent='';
   for(const[id,n,sl,h]of AKS){const b=document.createElement('button'),punya=TK.p.includes(id),pakai=TK.k[sl]===id;b.className='card'+(pakai?' dipakai':!punya&&TK.b<h?' mahal':'');
